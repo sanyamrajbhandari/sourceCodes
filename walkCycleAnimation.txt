@@ -1,0 +1,64 @@
+local player = {}
+local speed = 200
+local frameTime = 0.1 -- Time per frame in seconds
+local elapsed = 0 -- Tracks how much time has passed
+
+
+function love.load() 
+    player.frames={
+        love.graphics.newImage("walk1.png"),
+        love.graphics.newImage("walk2.png"),
+        love.graphics.newImage("walk3.png"),
+        love.graphics.newImage("walk4.png"),
+        love.graphics.newImage("walk5.png"),
+        love.graphics.newImage("walk6.png"),
+        love.graphics.newImage("walk7.png"),
+    }
+    player.currentFrame = 1
+    player.x , player.y = 100,100
+    player.facingRight = true
+end
+
+function love.update(dt)
+    local moving = false
+
+    if love.keyboard.isDown("right") then
+        player.x = player.x + speed * dt
+        player.facingRight = true
+        moving = true
+    end
+    if love.keyboard.isDown("left") then
+        player.x = player.x - speed * dt
+        player.facingRight = false
+        moving = true
+    end
+    if love.keyboard.isDown("down") then
+        player.y = player.y + speed * dt
+        moving = true
+    end
+    if love.keyboard.isDown("up") then
+        player.y = player.y - speed * dt
+        moving = true
+    end
+
+    -- If moving , we will switch the animation frames
+
+    if moving then 
+        elapsed = elapsed + dt
+        if elapsed >= frameTime then
+            elapsed  = 0
+            player.currentFrame = player.currentFrame % #player.frames + 1
+        end
+    else 
+        player.currentFrame = 1 -- IDle frame when standing
+    end
+end
+
+function love.draw()
+    local img = player.frames[player.currentFrame]
+    if player.facingRight then
+        love.graphics.draw(img,player.x,player.y,0, 0.4, 0.4)
+    else 
+        love.graphics.draw(img,player.x + 0.4 * img:getWidth(),player.y, 0 , -0.4 , 0.4)
+    end
+end
