@@ -1,0 +1,61 @@
+function love.load()
+    spriteSheet = love.graphics.newImage("character.png")
+    frameWidth,frameHeight = 32, 50
+
+    player = {
+        x = 100,
+        y = 100,
+        speed = 100
+    }
+
+    --Get sheet size
+    local sheetWidth, sheetHeight = spriteSheet:getDimensions()
+    local columns = sheetWidth / frameWidth
+
+    -- Slice the frames into quads
+    quads = {}
+    for i=0, columns - 1 do
+        --quads = love.graphics.newQuad(x,y, width, height, sw, sh )
+
+        quads[#quads +1 ] = love.graphics.newQuad(i* frameWidth,0,frameWidth,frameHeight, sheetWidth, sheetHeight)
+    end
+
+    currentFrame = 1
+    timer = 0
+    frameDuration = 0.15 -- seconds per frame
+    facingLeft = false
+end
+
+function love.update(dt)
+
+    --Animation update
+    timer = timer + dt
+    if timer >= frameDuration then
+        timer = timer - frameDuration
+        if isMoving then
+            currentFrame = (currentFrame % #quads ) +1
+        end
+    end
+
+    isMoving = false
+
+    --Movement
+
+    if love.keyboard.isDown("right") then
+        isMoving = true
+        facingLeft = false
+        player.x = player.x + player.speed * dt
+    elseif love.keyboard.isDown("left") then
+        isMoving = true
+        facingLeft = true
+        player.x = player.x - player.speed * dt
+    end
+end
+
+function love.draw()
+    if facingLeft then
+        love.graphics.draw(spriteSheet, quads[currentFrame], player.x + 2 * frameWidth , player.y , 0 ,-2,2)
+    else
+        love.graphics.draw(spriteSheet, quads[currentFrame],player.x,player.y, 0, 2,2)
+    end
+end
