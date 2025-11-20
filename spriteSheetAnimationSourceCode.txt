@@ -59,3 +59,4 @@ function love.draw()
         love.graphics.draw(spriteSheet, quads[currentFrame],player.x,player.y, 0, 2,2)
     end
 end
+
